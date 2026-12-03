@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>交错送电的钟表作坊 · 停工复产</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>交错送电的钟表作坊</h1>
+  <p class="subtitle">停工复产沙盘：在画面里切断动力、分段复工，当场读出夹具占用表</p>
+</header>
+
+<section class="toolbar">
+  <label>剧本
+    <select id="scenario-select"></select>
+  </label>
+  <button id="btn-step" class="primary">单步复工 ▶</button>
+  <button id="btn-run">连续播放 ⏩</button>
+  <button id="btn-reset">重置 ↺</button>
+  <div class="view-switch">
+    <button data-view="incident" class="view-btn active">事故局</button>
+    <button data-view="baseline" class="view-btn">正常局（相同行为）</button>
+  </div>
+  <span id="cursor-info" class="cursor-info"></span>
+</section>
+
+<section id="divergence-banner" class="banner hidden"></section>
+
+<main class="grid">
+  <section class="card span-2">
+    <h2>双产线动力与机床</h2>
+    <div id="lines" class="lines"></div>
+    <div id="scheduled" class="scheduled"></div>
+  </section>
+
+  <section class="card">
+    <h2>逐批核对</h2>
+    <div id="reconcile"></div>
+    <h3>订单与库存</h3>
+    <div id="orders"></div>
+  </section>
+
+  <section class="card span-2">
+    <h2>批次与半成品</h2>
+    <table id="batch-table">
+      <thead><tr>
+        <th>批次</th><th>线</th><th>订单</th><th>状态</th><th>工序/机床</th>
+        <th>进度</th><th>检查点</th><th>夹具</th><th>工具</th>
+        <th>复工工时</th><th>有效工时</th><th>记账</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>夹具占用表（实时读出）</h2>
+    <table id="fixture-table">
+      <thead><tr><th>线</th><th>夹具</th><th>状态</th><th>占用批次</th><th>机床</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>工具占用表</h2>
+    <table id="tool-table">
+      <thead><tr><th>线</th><th>工具</th><th>状态</th><th>占用批次</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>动作剧本（可重复输入）</h2>
+    <ol id="script-list" class="script-list"></ol>
+  </section>
+
+  <section class="card">
+    <h2>账本</h2>
+    <table id="ledger-table">
+      <thead><tr><th>时刻</th><th>批次</th><th>类型</th><th>数量</th><th>说明</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>事件日志</h2>
+    <ul id="log-list" class="log-list"></ul>
+  </section>
+</main>
+
+<footer>
+  纯标准库实现 · 核心逻辑见 <code>clockwork/engine.py</code> · 回归测试 <code>tests/test_recovery_regression.py</code>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
