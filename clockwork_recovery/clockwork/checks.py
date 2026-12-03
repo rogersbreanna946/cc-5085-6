@@ -6,9 +6,23 @@ from .scenarios import Runner, Scenario, SCENARIOS
 
 
 def _fixture_map(engine: Engine) -> dict:
+    """两车间各 4 个常驻夹具的 8 格表（旧剧本回归口径，不含共用备用池）。"""
     return {f"{row['line']}|{row['resource']}":
             (row["batch_id"] if row["status"] == "占用" else None)
-            for row in engine.fixture_table()}
+            for row in engine.fixture_table() if row["kind"] == "夹具"}
+
+
+def _full_fixture_map(engine: Engine) -> dict:
+    """含共用备用夹具池的全表：备用池单独以 SPARE|<id> 成格。"""
+    table = _fixture_map(engine)
+    for row in engine.spare_table():
+        table[f"SPARE|{row['id']}"] = row["batch_id"] if row["status"] == "占用" else None
+    return table
+
+
+def _line_fixture_map(engine: Engine) -> dict:
+    """只含两车间各 4 个常驻夹具（旧剧本的 8 格表），不含共用备用夹具池。"""
+    return _fixture_map(engine)
 
 
 def evaluate_check(engine: Engine, runner: Runner, check: dict) -> list[str]:
@@ -24,10 +38,14 @@ def evaluate_check(engine: Engine, runner: Runner, check: dict) -> list[str]:
         for line, qty in check["stock"].items():
             expect(f"物料库存 {line}", qty, engine.material_stock.get(line))
     if "fixture_table" in check:
-        actual = _fixture_map(engine)
+        actual = _line_fixture_map(engine)
         for key, owner in check["fixture_table"].items():
             expect(f"夹具表 {key}", owner, actual.get(key))
         expect("夹具表条目数", 8, len(actual))
+    if "spare_table" in check:
+        actual = {row["id"]: row["batch_id"] for row in engine.spare_table()}
+        for sid, owner in check["spare_table"].items():
+            expect(f"备用夹具 {sid}", owner, actual.get(sid))
     if "batch" in check:
         for bid, fields in check["batch"].items():
             batch = engine.batches.get(bid)

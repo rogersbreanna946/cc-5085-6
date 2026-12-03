@@ -1,0 +1,31 @@
+{
+  "pack_id": "variant_steel",
+  "title": "变体素材包 · 钢制备用夹具",
+  "description": "在原作基础上仅替换一件素材：共用备用夹具 SP1 由黄铜改为不锈钢（公差更严）。其余夹具、物料与源件号保持不变，用于验证夹具占用表能否追到被替换的源件。",
+  "replaces": {
+    "original#spare1": {
+      "id": "SP1",
+      "material": "不锈钢",
+      "tolerance": 0.01,
+      "source_ref": "variant_steel#spare1",
+      "note": "替换 original#spare1：同槽位、不同材质与源件号"
+    }
+  },
+  "fixtures": [
+    {"id": "F1", "line": "A", "material": "黄铜", "tolerance": 0.02, "source_ref": "original#F1"},
+    {"id": "F2", "line": "A", "material": "黄铜", "tolerance": 0.02, "source_ref": "original#F2"},
+    {"id": "F3", "line": "A", "material": "黄铜", "tolerance": 0.02, "source_ref": "original#F3"},
+    {"id": "F4", "line": "A", "material": "黄铜", "tolerance": 0.02, "source_ref": "original#F4"},
+    {"id": "F1", "line": "B", "material": "黄铜", "tolerance": 0.02, "source_ref": "original#F1-B"},
+    {"id": "F2", "line": "B", "material": "黄铜", "tolerance": 0.02, "source_ref": "original#F2-B"},
+    {"id": "F3", "line": "B", "material": "黄铜", "tolerance": 0.02, "source_ref": "original#F3-B"},
+    {"id": "F4", "line": "B", "material": "黄铜", "tolerance": 0.02, "source_ref": "original#F4-B"}
+  ],
+  "spare_fixtures": [
+    {"id": "SP1", "material": "不锈钢", "tolerance": 0.01, "source_ref": "variant_steel#spare1"}
+  ],
+  "materials": [
+    {"line": "A", "item": "齿轮坯料", "unit_cost": 100, "source_ref": "original#material-A"},
+    {"line": "B", "item": "表壳坯料", "unit_cost": 100, "source_ref": "original#material-B"}
+  ]
+}

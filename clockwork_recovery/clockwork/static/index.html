@@ -13,20 +13,79 @@
 </header>
 
 <section class="toolbar">
-  <label>剧本
-    <select id="scenario-select"></select>
-  </label>
-  <button id="btn-step" class="primary">单步复工 ▶</button>
-  <button id="btn-run">连续播放 ⏩</button>
-  <button id="btn-reset">重置 ↺</button>
-  <div class="view-switch">
-    <button data-view="incident" class="view-btn active">事故局</button>
-    <button data-view="baseline" class="view-btn">正常局（相同行为）</button>
+  <div class="view-switch mode-switch">
+    <button data-mode="sandbox" class="mode-btn active">剧本沙盘</button>
+    <button data-mode="drill" class="mode-btn">停电演练关卡</button>
   </div>
+  <span class="separator"></span>
+  <span id="sandbox-controls">
+    <label>剧本
+      <select id="scenario-select"></select>
+    </label>
+    <button id="btn-step" class="primary">单步复工 ▶</button>
+    <button id="btn-run">连续播放 ⏩</button>
+    <button id="btn-reset">重置 ↺</button>
+    <span class="view-switch">
+      <button data-view="incident" class="view-btn active">事故局</button>
+      <button data-view="baseline" class="view-btn">正常局（相同行为）</button>
+    </span>
+  </span>
+  <span id="drill-controls" class="hidden">
+    <label>素材包
+      <select id="pack-select"></select>
+    </label>
+    <button id="btn-drill-reset">回到停电存档 ↺</button>
+    <button id="btn-regenerate">重算可达结局 ⟳</button>
+    <button id="btn-save-source">写回关卡源件 💾</button>
+  </span>
   <span id="cursor-info" class="cursor-info"></span>
 </section>
 
 <section id="divergence-banner" class="banner hidden"></section>
+
+<!-- 停电演练：玩家直接操作面板 -->
+<section id="drill-panel" class="card hidden">
+  <h2>停电演练 · 直接操作</h2>
+  <p id="drill-desc" class="kv"></p>
+  <div class="drill-actions">
+    <fieldset>
+      <legend>分批送电（手动错峰）</legend>
+      <button data-act='{"type":"restore_power","line":"A"}'>A 车间送电</button>
+      <button data-act='{"type":"restore_power","line":"B"}'>B 车间送电</button>
+      <button data-act='{"type":"precheck","line":"A"}'>A 复产核验</button>
+      <button data-act='{"type":"precheck","line":"B"}'>B 复产核验</button>
+    </fieldset>
+    <fieldset>
+      <legend>供电恢复前抢救 / 报废</legend>
+      <select id="sel-batch"></select>
+      <button id="btn-salvage">拆夹具抢救（未跨不可逆）</button>
+      <button id="btn-scrap-full">全损报废（跨不可逆）</button>
+      <button id="btn-scrap-down">降级利用（未跨不可逆）</button>
+      <button id="btn-recover-continue">复产继续加工</button>
+    </fieldset>
+    <fieldset>
+      <legend>共用备用夹具（两车间争最后一个）</legend>
+      <button id="btn-claim-spare">给选中批次领备用夹具</button>
+      <button id="btn-rework">抢救批次重新投产</button>
+      <button id="btn-work-1">加工 1 分钟</button>
+      <button id="btn-work-10">加工 10 分钟</button>
+      <button id="btn-deliver">交货</button>
+    </fieldset>
+    <fieldset>
+      <legend>同一停电存档 · 重放结局计分</legend>
+      <button id="btn-replay-inv">重放：结局甲 先保库存</button>
+      <button id="btn-replay-del">重放：结局乙 先保交期</button>
+    </fieldset>
+  </div>
+  <div id="drill-feedback" class="kv"></div>
+</section>
+
+<!-- 演练计分卡与结局对照 -->
+<section id="drill-score" class="card hidden">
+  <h2>验收计分（成品合格数 · 报废去向 · 按期交单）</h2>
+  <div id="scorecard"></div>
+  <div id="replay-report" class="hidden"></div>
+</section>
 
 <main class="grid">
   <section class="card span-2">
@@ -47,8 +106,8 @@
     <table id="batch-table">
       <thead><tr>
         <th>批次</th><th>线</th><th>订单</th><th>状态</th><th>工序/机床</th>
-        <th>进度</th><th>检查点</th><th>夹具</th><th>工具</th>
-        <th>复工工时</th><th>有效工时</th><th>记账</th>
+        <th>进度</th><th>检查点</th><th>不可逆</th><th>夹具</th><th>工具</th>
+        <th>复工工时</th><th>有效工时</th><th>报废去向</th><th>来源</th><th>记账</th>
       </tr></thead>
       <tbody></tbody>
     </table>
@@ -57,15 +116,33 @@
   <section class="card">
     <h2>夹具占用表（实时读出）</h2>
     <table id="fixture-table">
-      <thead><tr><th>线</th><th>夹具</th><th>状态</th><th>占用批次</th><th>机床</th></tr></thead>
+      <thead><tr><th>线</th><th>夹具</th><th>类型</th><th>状态</th><th>占用批次</th><th>机床</th><th>来源源件</th></tr></thead>
       <tbody></tbody>
     </table>
+    <h3 class="drill-only hidden">夹具表前后差别</h3>
+    <div id="fixture-diff" class="drill-only hidden"></div>
   </section>
 
   <section class="card">
     <h2>工具占用表</h2>
     <table id="tool-table">
       <thead><tr><th>线</th><th>工具</th><th>状态</th><th>占用批次</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="card drill-only hidden">
+    <h2>开工记录（夹具占用何时改变）</h2>
+    <table id="work-records">
+      <thead><tr><th>时刻</th><th>批次</th><th>事件</th><th>夹具</th><th>工序</th><th>来源</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="card drill-only hidden">
+    <h2>逐批金额账目</h2>
+    <table id="money-table">
+      <thead><tr><th>时刻</th><th>批次</th><th>类型</th><th>金额</th><th>说明</th></tr></thead>
       <tbody></tbody>
     </table>
   </section>

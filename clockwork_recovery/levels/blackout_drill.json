@@ -1,0 +1,810 @@
+{
+  "key": "blackout_drill",
+  "title": "停电演练 · 交错送电的钟表作坊",
+  "description": "两车间（A 齿轮 / B 表壳）共抢最后一个备用夹具。停电存档里 A-001 的釉料尚未烧结（停在抛光，可拆夹具抢救），B-001 已跨过不可逆工序（进入装配，只能报废或继续）；两者外观与库存相同，只靠工序阶段位区分。玩家手动分批送电并决定先保库存还是先保交期，两条结局由同一存档重放计分。",
+  "asset_pack": "original",
+  "blackout_tick": 68,
+  "level_end_tick": 200,
+  "spare_fixtures": 1,
+  "material": {
+    "A": 12,
+    "B": 12
+  },
+  "economics": {
+    "material_cost": 100.0,
+    "reclaim_rate": 0.6,
+    "downgrade_rate": 0.4,
+    "full_loss_rate": 0.0,
+    "spare_fee": 0.0,
+    "order_penalty_rate": 0.5
+  },
+  "orders": [
+    {
+      "order_id": "OA",
+      "product": "齿轮组件",
+      "qty": 2,
+      "deadline": 170,
+      "revenue": 360.0,
+      "penalty": 180.0
+    },
+    {
+      "order_id": "OB",
+      "product": "表壳组件",
+      "qty": 2,
+      "deadline": 135,
+      "revenue": 420.0,
+      "penalty": 210.0
+    }
+  ],
+  "prefab": [
+    {
+      "batch_id": "A-001",
+      "line": "A",
+      "order_id": "OA",
+      "source_ref": "original#material-A"
+    },
+    {
+      "batch_id": "B-001",
+      "line": "B",
+      "order_id": "OB",
+      "source_ref": "original#material-B"
+    }
+  ],
+  "ready_batches": [
+    {
+      "batch_id": "A-002",
+      "line": "A",
+      "order_id": "OA",
+      "source_ref": "original#material-A"
+    },
+    {
+      "batch_id": "B-002",
+      "line": "B",
+      "order_id": "OB",
+      "source_ref": "original#material-B"
+    }
+  ],
+  "timed_script": [
+    {
+      "type": "work",
+      "batch_id": "A-001",
+      "minutes": 6,
+      "note": "A 冲压扣料"
+    },
+    {
+      "type": "work",
+      "batch_id": "B-001",
+      "minutes": 6,
+      "note": "B 冲压扣料"
+    },
+    {
+      "type": "work",
+      "batch_id": "A-001",
+      "minutes": 8,
+      "note": "A 粗铣夹板"
+    },
+    {
+      "type": "work",
+      "batch_id": "B-001",
+      "minutes": 8,
+      "note": "B 粗铣夹板"
+    },
+    {
+      "type": "work",
+      "batch_id": "A-001",
+      "minutes": 10,
+      "note": "A 车铣齿轮"
+    },
+    {
+      "type": "work",
+      "batch_id": "B-001",
+      "minutes": 10,
+      "note": "B 车铣齿轮"
+    },
+    {
+      "type": "work",
+      "batch_id": "A-001",
+      "minutes": 8,
+      "note": "A 抛光 8/10：釉料未烧结，停电可抢救"
+    },
+    {
+      "type": "work",
+      "batch_id": "B-001",
+      "minutes": 10,
+      "note": "B 抛光做满"
+    },
+    {
+      "type": "work",
+      "batch_id": "B-001",
+      "minutes": 2,
+      "note": "B 进入装配 2/8：跨过不可逆工序"
+    },
+    {
+      "type": "cut_power",
+      "line": "ALL",
+      "note": "t68 双线停电（可拖动；拖动后需 regenerate_endings）"
+    }
+  ],
+  "endings": {
+    "protect_inventory": {
+      "title": "结局甲 · 先保库存（保住齿轮，牺牲表壳）",
+      "description": "拆 A-001 夹具抢救齿轮半成品；B-001 已跨不可逆只能全损；唯一备用夹具先给 A-002 再给 A-001 重做；B-002 无夹具可用而降级。齿轮订单按期交足，表壳订单整单逾期。",
+      "script": [
+        {
+          "type": "restore_power",
+          "line": "A"
+        },
+        {
+          "type": "restore_power",
+          "line": "B"
+        },
+        {
+          "type": "salvage",
+          "batch_id": "A-001"
+        },
+        {
+          "type": "scrap",
+          "batch_id": "B-001",
+          "destination": "FULL_LOSS"
+        },
+        {
+          "type": "claim_spare",
+          "batch_id": "A-002"
+        },
+        {
+          "type": "work",
+          "batch_id": "A-002",
+          "minutes": 50
+        },
+        {
+          "type": "deliver",
+          "batch_id": "A-002"
+        },
+        {
+          "type": "claim_spare",
+          "batch_id": "A-001"
+        },
+        {
+          "type": "rework",
+          "batch_id": "A-001"
+        },
+        {
+          "type": "work",
+          "batch_id": "A-001",
+          "minutes": 50
+        },
+        {
+          "type": "deliver",
+          "batch_id": "A-001"
+        },
+        {
+          "type": "scrap",
+          "batch_id": "B-002",
+          "destination": "DOWNGRADE"
+        }
+      ]
+    },
+    "protect_delivery": {
+      "title": "结局乙 · 先保交期（保住表壳，牺牲一批齿轮）",
+      "description": "B-001 不能抢救，靠原夹具直接复工赶完首批表壳按期交货；唯一备用夹具给 B-002 做第二批表壳并按期交单；之后才轮到 A-001 抢救重做，A-002 无夹具降级。表壳订单按期交足，齿轮订单只交一批且逾期。",
+      "script": [
+        {
+          "type": "restore_power",
+          "line": "A"
+        },
+        {
+          "type": "restore_power",
+          "line": "B"
+        },
+        {
+          "type": "precheck",
+          "line": "B"
+        },
+        {
+          "type": "recover",
+          "batch_id": "B-001",
+          "choice": "continue"
+        },
+        {
+          "type": "work",
+          "batch_id": "B-001",
+          "minutes": 16
+        },
+        {
+          "type": "deliver",
+          "batch_id": "B-001"
+        },
+        {
+          "type": "claim_spare",
+          "batch_id": "B-002"
+        },
+        {
+          "type": "work",
+          "batch_id": "B-002",
+          "minutes": 50
+        },
+        {
+          "type": "deliver",
+          "batch_id": "B-002"
+        },
+        {
+          "type": "salvage",
+          "batch_id": "A-001"
+        },
+        {
+          "type": "claim_spare",
+          "batch_id": "A-001"
+        },
+        {
+          "type": "rework",
+          "batch_id": "A-001"
+        },
+        {
+          "type": "work",
+          "batch_id": "A-001",
+          "minutes": 50
+        },
+        {
+          "type": "deliver",
+          "batch_id": "A-001"
+        },
+        {
+          "type": "scrap",
+          "batch_id": "A-002",
+          "destination": "DOWNGRADE"
+        }
+      ]
+    }
+  },
+  "design_options": {
+    "option_A": {
+      "name": "按工序阶段生成停电关",
+      "chosen": true,
+      "rationale": "blackout_tick 是源件里的可拖动参数；build_blackout_save 按 timed_script 推进到该时刻并切电，stage_summary 读釉料阶段位，regenerate_endings 重算每条结局是否仍可达。"
+    },
+    "option_B": {
+      "name": "以夹具短缺驱动分支挑战",
+      "chosen": true,
+      "rationale": "两车间共用 1 个备用夹具（spare_fixtures=1），claim_spare 先到先得、第二个车间被拒；两条结局的分岔点正是把 SP1 给谁。"
+    },
+    "decision": "采用 A+B 混合：A 负责存档与可达结局的重新生成，B 负责同一存档下的分支与真实计分；未单独采用纯阶段关（分支弱）或纯夹具关（拖动断电时刻后无法重算可达性）。"
+  },
+  "blackout_snapshot": {
+    "tick": 68,
+    "grid": {
+      "A": "DEAD",
+      "B": "DEAD"
+    },
+    "scheduled": [],
+    "batches": {
+      "A-001": {
+        "batch_id": "A-001",
+        "line": "A",
+        "order_id": "OA",
+        "product": "齿轮组件",
+        "state": "RECOVER_PENDING",
+        "op_index": 3,
+        "progress": 9,
+        "last_checkpoint": 5,
+        "completed_minutes": 24,
+        "work_minutes_total": 32,
+        "work_since_restart": 0,
+        "coast_minutes": 1,
+        "fixture_id": "F1",
+        "tool_id": "T1",
+        "hold_since": 49,
+        "ledger_posted": true,
+        "material_returned": false,
+        "restart_remaining": 5,
+        "salvage_reworked_from": null,
+        "scrap_destination": null,
+        "rework_remaining": null,
+        "source_ref": "original#material-A",
+        "trace": [
+          "t1:领取 F1+T1",
+          "t6:释放 F1",
+          "t6:释放 T1",
+          "t6:冲压扣料完成",
+          "t13:领取 F1+T1",
+          "t20:释放 F1",
+          "t20:释放 T1",
+          "t20:粗铣夹板完成",
+          "t29:领取 F1+T1",
+          "t38:释放 F1",
+          "t38:释放 T1",
+          "t38:车铣齿轮完成",
+          "t49:领取 F1+T1",
+          "t68:停电，停留检查点 5/10"
+        ]
+      },
+      "B-001": {
+        "batch_id": "B-001",
+        "line": "B",
+        "order_id": "OB",
+        "product": "表壳组件",
+        "state": "RECOVER_PENDING",
+        "op_index": 4,
+        "progress": 0,
+        "last_checkpoint": 0,
+        "completed_minutes": 34,
+        "work_minutes_total": 36,
+        "work_since_restart": 0,
+        "coast_minutes": 0,
+        "fixture_id": "F1",
+        "tool_id": "T1",
+        "hold_since": 67,
+        "ledger_posted": true,
+        "material_returned": false,
+        "restart_remaining": 8,
+        "salvage_reworked_from": null,
+        "scrap_destination": null,
+        "rework_remaining": null,
+        "source_ref": "original#material-B",
+        "trace": [
+          "t7:领取 F1+T1",
+          "t12:释放 F1",
+          "t12:释放 T1",
+          "t12:冲压扣料完成",
+          "t21:领取 F1+T1",
+          "t28:释放 F1",
+          "t28:释放 T1",
+          "t28:粗铣夹板完成",
+          "t39:领取 F1+T1",
+          "t48:释放 F1",
+          "t48:释放 T1",
+          "t48:车铣齿轮完成",
+          "t57:领取 F1+T1",
+          "t66:释放 F1",
+          "t66:释放 T1",
+          "t66:抛光夹板完成",
+          "t67:领取 F1+T1",
+          "t68:停电，停留检查点 0/8"
+        ]
+      },
+      "A-002": {
+        "batch_id": "A-002",
+        "line": "A",
+        "order_id": "OA",
+        "product": "齿轮组件",
+        "state": "READY",
+        "op_index": 0,
+        "progress": 0,
+        "last_checkpoint": 0,
+        "completed_minutes": 0,
+        "work_minutes_total": 0,
+        "work_since_restart": 0,
+        "coast_minutes": 0,
+        "fixture_id": null,
+        "tool_id": null,
+        "hold_since": null,
+        "ledger_posted": true,
+        "material_returned": false,
+        "restart_remaining": null,
+        "salvage_reworked_from": null,
+        "scrap_destination": null,
+        "rework_remaining": null,
+        "source_ref": "original#material-A",
+        "trace": []
+      },
+      "B-002": {
+        "batch_id": "B-002",
+        "line": "B",
+        "order_id": "OB",
+        "product": "表壳组件",
+        "state": "READY",
+        "op_index": 0,
+        "progress": 0,
+        "last_checkpoint": 0,
+        "completed_minutes": 0,
+        "work_minutes_total": 0,
+        "work_since_restart": 0,
+        "coast_minutes": 0,
+        "fixture_id": null,
+        "tool_id": null,
+        "hold_since": null,
+        "ledger_posted": true,
+        "material_returned": false,
+        "restart_remaining": null,
+        "salvage_reworked_from": null,
+        "scrap_destination": null,
+        "rework_remaining": null,
+        "source_ref": "original#material-B",
+        "trace": []
+      }
+    },
+    "registry_used": [
+      "A-001",
+      "A-002",
+      "B-001",
+      "B-002"
+    ],
+    "_line_seq": {
+      "A": 2,
+      "B": 2
+    },
+    "fixtures": {
+      "A|F1": "A-001",
+      "A|F2": null,
+      "A|F3": null,
+      "A|F4": null,
+      "B|F1": "B-001",
+      "B|F2": null,
+      "B|F3": null,
+      "B|F4": null
+    },
+    "tools": {
+      "A|T1": "A-001",
+      "A|T2": null,
+      "A|T3": null,
+      "B|T1": "B-001",
+      "B|T2": null,
+      "B|T3": null
+    },
+    "spare_fixtures": [
+      {
+        "id": "SP1",
+        "owner": null,
+        "line": null,
+        "source_ref": "original#spare1"
+      }
+    ],
+    "initial_stock": {
+      "A": 12,
+      "B": 12
+    },
+    "material_stock": {
+      "A": 10,
+      "B": 10
+    },
+    "orders": {
+      "OA": {
+        "order_id": "OA",
+        "product": "齿轮组件",
+        "qty": 2,
+        "delivered": 0,
+        "deadline": 170,
+        "revenue": 360.0,
+        "penalty": 180.0
+      },
+      "OB": {
+        "order_id": "OB",
+        "product": "表壳组件",
+        "qty": 2,
+        "delivered": 0,
+        "deadline": 135,
+        "revenue": 420.0,
+        "penalty": 210.0
+      }
+    },
+    "ledger": [
+      {
+        "tick": 0,
+        "batch_id": "A-001",
+        "line": "A",
+        "kind": "ISSUE",
+        "qty": 1,
+        "note": "物料出库"
+      },
+      {
+        "tick": 0,
+        "batch_id": "B-001",
+        "line": "B",
+        "kind": "ISSUE",
+        "qty": 1,
+        "note": "物料出库"
+      },
+      {
+        "tick": 0,
+        "batch_id": "A-002",
+        "line": "A",
+        "kind": "ISSUE",
+        "qty": 1,
+        "note": "物料出库"
+      },
+      {
+        "tick": 0,
+        "batch_id": "B-002",
+        "line": "B",
+        "kind": "ISSUE",
+        "qty": 1,
+        "note": "物料出库"
+      }
+    ],
+    "money_ledger": [
+      {
+        "tick": 0,
+        "batch_id": "A-001",
+        "line": "A",
+        "kind": "ISSUE",
+        "amount": -100.0,
+        "note": "物料成本出库"
+      },
+      {
+        "tick": 0,
+        "batch_id": "B-001",
+        "line": "B",
+        "kind": "ISSUE",
+        "amount": -100.0,
+        "note": "物料成本出库"
+      },
+      {
+        "tick": 0,
+        "batch_id": "A-002",
+        "line": "A",
+        "kind": "ISSUE",
+        "amount": -100.0,
+        "note": "物料成本出库"
+      },
+      {
+        "tick": 0,
+        "batch_id": "B-002",
+        "line": "B",
+        "kind": "ISSUE",
+        "amount": -100.0,
+        "note": "物料成本出库"
+      }
+    ],
+    "work_records": [
+      {
+        "tick": 1,
+        "batch_id": "A-001",
+        "line": "A",
+        "event": "领取夹具",
+        "fixture_id": "F1",
+        "op": "冲压扣料",
+        "source_ref": "original#material-A"
+      },
+      {
+        "tick": 1,
+        "batch_id": "A-001",
+        "line": "A",
+        "event": "工序开工",
+        "fixture_id": "F1",
+        "op": "冲压扣料",
+        "source_ref": "original#material-A"
+      },
+      {
+        "tick": 6,
+        "batch_id": "A-001",
+        "line": "A",
+        "event": "释放夹具",
+        "fixture_id": "F1",
+        "op": "冲压扣料",
+        "source_ref": "original#material-A"
+      },
+      {
+        "tick": 7,
+        "batch_id": "B-001",
+        "line": "B",
+        "event": "领取夹具",
+        "fixture_id": "F1",
+        "op": "冲压扣料",
+        "source_ref": "original#material-B"
+      },
+      {
+        "tick": 7,
+        "batch_id": "B-001",
+        "line": "B",
+        "event": "工序开工",
+        "fixture_id": "F1",
+        "op": "冲压扣料",
+        "source_ref": "original#material-B"
+      },
+      {
+        "tick": 12,
+        "batch_id": "B-001",
+        "line": "B",
+        "event": "释放夹具",
+        "fixture_id": "F1",
+        "op": "冲压扣料",
+        "source_ref": "original#material-B"
+      },
+      {
+        "tick": 13,
+        "batch_id": "A-001",
+        "line": "A",
+        "event": "领取夹具",
+        "fixture_id": "F1",
+        "op": "粗铣夹板",
+        "source_ref": "original#material-A"
+      },
+      {
+        "tick": 13,
+        "batch_id": "A-001",
+        "line": "A",
+        "event": "工序开工",
+        "fixture_id": "F1",
+        "op": "粗铣夹板",
+        "source_ref": "original#material-A"
+      },
+      {
+        "tick": 20,
+        "batch_id": "A-001",
+        "line": "A",
+        "event": "释放夹具",
+        "fixture_id": "F1",
+        "op": "粗铣夹板",
+        "source_ref": "original#material-A"
+      },
+      {
+        "tick": 21,
+        "batch_id": "B-001",
+        "line": "B",
+        "event": "领取夹具",
+        "fixture_id": "F1",
+        "op": "粗铣夹板",
+        "source_ref": "original#material-B"
+      },
+      {
+        "tick": 21,
+        "batch_id": "B-001",
+        "line": "B",
+        "event": "工序开工",
+        "fixture_id": "F1",
+        "op": "粗铣夹板",
+        "source_ref": "original#material-B"
+      },
+      {
+        "tick": 28,
+        "batch_id": "B-001",
+        "line": "B",
+        "event": "释放夹具",
+        "fixture_id": "F1",
+        "op": "粗铣夹板",
+        "source_ref": "original#material-B"
+      },
+      {
+        "tick": 29,
+        "batch_id": "A-001",
+        "line": "A",
+        "event": "领取夹具",
+        "fixture_id": "F1",
+        "op": "车铣齿轮",
+        "source_ref": "original#material-A"
+      },
+      {
+        "tick": 29,
+        "batch_id": "A-001",
+        "line": "A",
+        "event": "工序开工",
+        "fixture_id": "F1",
+        "op": "车铣齿轮",
+        "source_ref": "original#material-A"
+      },
+      {
+        "tick": 38,
+        "batch_id": "A-001",
+        "line": "A",
+        "event": "释放夹具",
+        "fixture_id": "F1",
+        "op": "车铣齿轮",
+        "source_ref": "original#material-A"
+      },
+      {
+        "tick": 39,
+        "batch_id": "B-001",
+        "line": "B",
+        "event": "领取夹具",
+        "fixture_id": "F1",
+        "op": "车铣齿轮",
+        "source_ref": "original#material-B"
+      },
+      {
+        "tick": 39,
+        "batch_id": "B-001",
+        "line": "B",
+        "event": "工序开工",
+        "fixture_id": "F1",
+        "op": "车铣齿轮",
+        "source_ref": "original#material-B"
+      },
+      {
+        "tick": 48,
+        "batch_id": "B-001",
+        "line": "B",
+        "event": "释放夹具",
+        "fixture_id": "F1",
+        "op": "车铣齿轮",
+        "source_ref": "original#material-B"
+      },
+      {
+        "tick": 49,
+        "batch_id": "A-001",
+        "line": "A",
+        "event": "领取夹具",
+        "fixture_id": "F1",
+        "op": "抛光夹板",
+        "source_ref": "original#material-A"
+      },
+      {
+        "tick": 49,
+        "batch_id": "A-001",
+        "line": "A",
+        "event": "工序开工",
+        "fixture_id": "F1",
+        "op": "抛光夹板",
+        "source_ref": "original#material-A"
+      },
+      {
+        "tick": 57,
+        "batch_id": "B-001",
+        "line": "B",
+        "event": "领取夹具",
+        "fixture_id": "F1",
+        "op": "抛光夹板",
+        "source_ref": "original#material-B"
+      },
+      {
+        "tick": 57,
+        "batch_id": "B-001",
+        "line": "B",
+        "event": "工序开工",
+        "fixture_id": "F1",
+        "op": "抛光夹板",
+        "source_ref": "original#material-B"
+      },
+      {
+        "tick": 66,
+        "batch_id": "B-001",
+        "line": "B",
+        "event": "释放夹具",
+        "fixture_id": "F1",
+        "op": "抛光夹板",
+        "source_ref": "original#material-B"
+      },
+      {
+        "tick": 67,
+        "batch_id": "B-001",
+        "line": "B",
+        "event": "领取夹具",
+        "fixture_id": "F1",
+        "op": "装配机芯",
+        "source_ref": "original#material-B"
+      },
+      {
+        "tick": 67,
+        "batch_id": "B-001",
+        "line": "B",
+        "event": "工序开工",
+        "fixture_id": "F1",
+        "op": "装配机芯",
+        "source_ref": "original#material-B"
+      }
+    ],
+    "finished": [],
+    "delivered": [],
+    "log": [
+      "[t0 新增订单 OA x2，交期 t170]",
+      "[t0 新增订单 OB x2，交期 t135]",
+      "[t0 A-001 扣料（记账前），库存 11]",
+      "[t0 A-001 记账完成，进入可加工状态]",
+      "[t0 B-001 扣料（记账前），库存 11]",
+      "[t0 B-001 记账完成，进入可加工状态]",
+      "[t0 A-002 扣料（记账前），库存 10]",
+      "[t0 A-002 记账完成，进入可加工状态]",
+      "[t0 B-002 扣料（记账前），库存 10]",
+      "[t0 B-002 记账完成，进入可加工状态]",
+      "[t68 产线 A 切断动力]",
+      "[t68 产线 B 切断动力]"
+    ],
+    "precheck_problems": [],
+    "last_event": {
+      "action": {
+        "type": "cut_power",
+        "line": "ALL",
+        "note": "t68 双线停电（可拖动；拖动后需 regenerate_endings）"
+      },
+      "result": {
+        "ok": true,
+        "message": "动力已切断"
+      }
+    },
+    "asset_pack": "original",
+    "material_cost": 100.0,
+    "reclaim_rate": 0.6,
+    "downgrade_rate": 0.4,
+    "full_loss_rate": 0.0,
+    "spare_fee": 0.0,
+    "order_penalty_rate": 0.5
+  }
+}

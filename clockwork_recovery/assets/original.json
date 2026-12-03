@@ -1,0 +1,22 @@
+{
+  "pack_id": "original",
+  "title": "原作素材包 · 黄铜夹具",
+  "description": "交错送电的钟表作坊原配素材：两车间各 4 套常驻夹具、1 个共用备用夹具。每件素材带可追溯源件号。",
+  "fixtures": [
+    {"id": "F1", "line": "A", "material": "黄铜", "tolerance": 0.02, "source_ref": "original#F1"},
+    {"id": "F2", "line": "A", "material": "黄铜", "tolerance": 0.02, "source_ref": "original#F2"},
+    {"id": "F3", "line": "A", "material": "黄铜", "tolerance": 0.02, "source_ref": "original#F3"},
+    {"id": "F4", "line": "A", "material": "黄铜", "tolerance": 0.02, "source_ref": "original#F4"},
+    {"id": "F1", "line": "B", "material": "黄铜", "tolerance": 0.02, "source_ref": "original#F1-B"},
+    {"id": "F2", "line": "B", "material": "黄铜", "tolerance": 0.02, "source_ref": "original#F2-B"},
+    {"id": "F3", "line": "B", "material": "黄铜", "tolerance": 0.02, "source_ref": "original#F3-B"},
+    {"id": "F4", "line": "B", "material": "黄铜", "tolerance": 0.02, "source_ref": "original#F4-B"}
+  ],
+  "spare_fixtures": [
+    {"id": "SP1", "material": "黄铜", "tolerance": 0.02, "source_ref": "original#spare1"}
+  ],
+  "materials": [
+    {"line": "A", "item": "齿轮坯料", "unit_cost": 100, "source_ref": "original#material-A"},
+    {"line": "B", "item": "表壳坯料", "unit_cost": 100, "source_ref": "original#material-B"}
+  ]
+}
